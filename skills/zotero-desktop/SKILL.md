@@ -1,6 +1,6 @@
 ---
 name: zotero-desktop
-description: Connect to the user's local Zotero Desktop to inspect My Library and Group Libraries, browse collections and tags, search papers (metadata, notes, annotations, and PDF full text), open an interactive PDF reader in the Antigravity side pane, read attached PDFs page-by-page, extract PDF highlights and comments, archive paper Q&As and experiment notes into the current project's papers/ directory, and export BibTeX citations. Trigger whenever the user mentions Zotero, asks about papers saved in their Zotero folders/collections/groups, wants to read a Zotero PDF in Antigravity, asks to archive paper Q&As/hyperparameters into the current project, or wants BibTeX citations from their library.
+description: Connect to the user's local Zotero Desktop to inspect My Library and Group Libraries, browse collections and tags, search papers (metadata, notes, annotations, and PDF full text), open an interactive PDF reader (MCP App), read attached PDFs page-by-page, extract PDF highlights and comments, archive paper Q&As and experiment notes into the current project's papers/ directory, and export BibTeX citations. Trigger whenever the user mentions Zotero, asks about papers saved in their Zotero folders/collections/groups, wants to read a Zotero PDF in the interactive reader, asks to archive paper Q&As/hyperparameters into the current project, or wants BibTeX citations from their library.
 ---
 
 # Zotero Desktop Integration & Interactive Paper Reader

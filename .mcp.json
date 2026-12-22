@@ -1,0 +1,11 @@
+{
+  "mcpServers": {
+    "zotero-desktop": {
+      "command": "python",
+      "args": [
+        "-u",
+        "server/zotero_mcp.py"
+      ]
+    }
+  }
+}

@@ -4,9 +4,12 @@ import type { DemoMockApp } from "./demoMockApp";
 
 interface DemoChatPaneProps {
   demoApp: DemoMockApp;
+  hostMode?: "codex" | "antigravity";
 }
 
-export function DemoChatPane({ demoApp }: DemoChatPaneProps) {
+export function DemoChatPane({ demoApp, hostMode = "codex" }: DemoChatPaneProps) {
+  const hostTitle = hostMode === "codex" ? "Codex Desktop (模拟宿主)" : "Antigravity Chat (模拟宿主)";
+  const agentLabel = hostMode === "codex" ? "Codex Agent" : "Antigravity Agent";
   const [, setTick] = useState(0);
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
@@ -58,8 +61,8 @@ export function DemoChatPane({ demoApp }: DemoChatPaneProps) {
     <aside class="demo-chat-pane">
       <div class="demo-chat-header">
         <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
-          <span class="demo-dot" />
-          <span style={{ fontWeight: 600, fontSize: "12.5px" }}>Antigravity Chat (模拟宿主)</span>
+          <span class={`demo-dot ${hostMode}`} />
+          <span style={{ fontWeight: 600, fontSize: "12.5px" }}>{hostTitle}</span>
         </div>
         <select
           class="select demo-conv-select"
@@ -83,7 +86,7 @@ export function DemoChatPane({ demoApp }: DemoChatPaneProps) {
         ) : (
           transcript.turns.map((turn, idx) => (
             <div key={idx} class={`demo-chat-msg ${turn.role}`}>
-              <div class="demo-chat-role">{turn.role === "user" ? "你" : "Antigravity Agent"}</div>
+              <div class="demo-chat-role">{turn.role === "user" ? "你" : agentLabel}</div>
               <MarkdownView
                 text={turn.text}
                 onOpenLink={(url) => {

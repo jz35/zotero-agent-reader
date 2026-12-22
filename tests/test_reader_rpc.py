@@ -54,11 +54,16 @@ class ZoteroReaderRPCTests(unittest.TestCase):
                 self.assertIn("zotero_open_reader", tools_by_name)
                 open_meta = tools_by_name["zotero_open_reader"]["_meta"]
                 self.assertEqual(open_meta["ui"]["resourceUri"], READER_RESOURCE_URI)
+                self.assertEqual(open_meta["openai/outputTemplate"], READER_RESOURCE_URI)
+                self.assertTrue(open_meta["openai/widgetAccessible"])
                 entrypoints = [e["type"] for e in open_meta["com.google.antigravity/ui"]["entrypoints"]]
                 self.assertEqual(entrypoints, ["aux_pane", "global"])
                 self.assertEqual(
                     tools_by_name["zotero_app_get_pdf_chunk"]["_meta"]["ui"]["visibility"],
                     ["app"],
+                )
+                self.assertTrue(
+                    tools_by_name["zotero_app_get_pdf_chunk"]["_meta"]["openai/widgetAccessible"]
                 )
 
                 # 2. Empty-arg entrypoint launch works cleanly
