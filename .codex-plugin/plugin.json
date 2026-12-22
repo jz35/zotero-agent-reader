@@ -1,0 +1,50 @@
+{
+  "name": "zotero-desktop",
+  "version": "2.1.0",
+  "description": "Connect Codex to your local Zotero Desktop: browse My Library and Group Libraries, read original PDFs in an interactive side-pane MCP App reader with text selection, formula cropping, and annotation threads, and archive Q&As and experiment links into your project's papers/ knowledge base.",
+  "author": {
+    "name": "jz35",
+    "url": "https://github.com/jz35"
+  },
+  "homepage": "https://github.com/jz35/zotero-agent-reader",
+  "repository": "https://github.com/jz35/zotero-agent-reader",
+  "license": "MIT",
+  "keywords": [
+    "zotero",
+    "papers",
+    "pdf",
+    "reader",
+    "research",
+    "bibtex",
+    "citations",
+    "annotations",
+    "experiments"
+  ],
+  "skills": "./skills/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Zotero Agent Reader",
+    "shortDescription": "Read Zotero PDFs, crop equations, and archive notes into papers/",
+    "longDescription": "Connect Codex directly to your local Zotero Desktop SQLite database (100% local and read-only, lock-safe via WAL snapshots). Browse personal and group libraries, open original PDFs in an interactive PDF.js reader with text selection and formula cropping, and archive grounded Q&As, hyperparameters, and experiment links into your active repository's papers/ knowledge base.",
+    "developerName": "jz35",
+    "category": "Education & Research",
+    "capabilities": [
+      "Interactive",
+      "Read"
+    ],
+    "websiteURL": "https://github.com/jz35/zotero-agent-reader",
+    "composerIcon": "./assets/logo.svg",
+    "logo": "./assets/logo.svg",
+    "defaultPrompt": [
+      "Open my Zotero library in the interactive PDF reader and bind it to this project",
+      "Search my Zotero library for papers on this project's topic and compare their methods with our code",
+      "Archive our paper Q&A and extracted hyperparameters into this project's papers/ notes"
+    ],
+    "brandColor": "#CC2936",
+    "screenshots": [
+      "./assets/screenshots/reader-library-drawer.png",
+      "./assets/screenshots/reader-selection.png",
+      "./assets/screenshots/reader-project-notes.png"
+    ]
+  }
+}

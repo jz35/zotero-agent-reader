@@ -12,6 +12,7 @@ applyDocumentTheme("dark");
 
 function DemoShell() {
   const [showChat, setShowChat] = useState(true);
+  const [hostMode, setHostMode] = useState<"codex" | "antigravity">("codex");
   const [theme, setTheme] = useState<"light" | "dark">("dark");
   const [mdModal, setMdModal] = useState<{ title: string; content: string } | null>(null);
 
@@ -33,17 +34,33 @@ function DemoShell() {
       <header class="demo-banner">
         <div class="demo-banner-left">
           <span class="demo-badge">LIVE DEMO</span>
-          <strong>Zotero Desktop Plugin for Antigravity</strong>
+          <strong>Zotero Agent Reader</strong>
           <span class="demo-subtitle">
-            纯前端交互沙箱（含示例 PDF、划词/框选批注、Markdown 多轮对话与项目笔记）
+            Antigravity &amp; Codex Desktop 双宿主交互沙箱（含示例 PDF、划词/框选批注、多轮对话回放与 papers/ 项目笔记）
           </span>
         </div>
 
         <div class="demo-banner-actions">
+          <div class="demo-host-toggle" role="group" aria-label="切换模拟宿主">
+            <button
+              class={`btn ${hostMode === "codex" ? "active" : "ghost"}`}
+              onClick={() => setHostMode("codex")}
+              title="切换为 Codex Desktop 宿主视角"
+            >
+              Codex Desktop
+            </button>
+            <button
+              class={`btn ${hostMode === "antigravity" ? "active" : "ghost"}`}
+              onClick={() => setHostMode("antigravity")}
+              title="切换为 Google Antigravity 宿主视角"
+            >
+              Antigravity
+            </button>
+          </div>
           <button
             class={`btn ${showChat ? "active" : "ghost"}`}
             onClick={() => setShowChat((v) => !v)}
-            title="显示/隐藏左侧模拟 Antigravity 对话栏"
+            title="显示/隐藏左侧模拟 Agent 对话栏"
           >
             💬 模拟对话
           </button>
@@ -60,7 +77,7 @@ function DemoShell() {
           <a
             class="btn"
             style={{ textDecoration: "none" }}
-            href="https://github.com/jz35/antigravity-zotero-plugin"
+            href="https://github.com/jz35/zotero-agent-reader"
             target="_blank"
             rel="noopener noreferrer"
           >
@@ -70,7 +87,7 @@ function DemoShell() {
       </header>
 
       <div class="demo-workspace">
-        {showChat && <DemoChatPane demoApp={demoMockApp} />}
+        {showChat && <DemoChatPane demoApp={demoMockApp} hostMode={hostMode} />}
         <div class="demo-reader-host">
           <ZoteroReaderApp app={demoMockApp as unknown as App} />
         </div>

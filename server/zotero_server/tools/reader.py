@@ -35,6 +35,8 @@ _READER_META = {
     "ui": {
         "resourceUri": READER_RESOURCE_URI,
     },
+    "openai/outputTemplate": READER_RESOURCE_URI,
+    "openai/widgetAccessible": True,
     "com.google.antigravity/ui": {
         "entrypoints": [
             {"type": "aux_pane", "title": "Zotero Reader"},
@@ -46,7 +48,8 @@ _READER_META = {
 _APP_ONLY_META = {
     "ui": {
         "visibility": ["app"],
-    }
+    },
+    "openai/widgetAccessible": True,
 }
 
 

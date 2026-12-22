@@ -1,15 +1,15 @@
 {
   "name": "zotero",
-  "displayName": "Zotero Desktop",
-  "version": "2.0.0",
-  "description": "Connect Antigravity to your local Zotero Desktop: browse libraries, read original PDFs in an interactive side-pane reader with text selection and formula cropping, and archive Q&As and experiment links into your project's papers/ knowledge base.",
+  "displayName": "Zotero Agent Reader",
+  "version": "2.1.0",
+  "description": "Connect Antigravity and Codex to your local Zotero Desktop: browse libraries, read original PDFs in an interactive side-pane reader with text selection, formula cropping, and annotation threads, and archive Q&As and experiment links into your project's papers/ knowledge base.",
   "logo": "assets/logo.svg",
   "author": {
     "name": "jz35",
     "url": "https://github.com/jz35"
   },
-  "homepage": "https://github.com/jz35/antigravity-zotero-plugin",
-  "repository": "https://github.com/jz35/antigravity-zotero-plugin",
+  "homepage": "https://github.com/jz35/zotero-agent-reader",
+  "repository": "https://github.com/jz35/zotero-agent-reader",
   "suggestedPrompts": [
     "Open my Zotero library in the interactive PDF reader and bind it to this project",
     "Search my Zotero library for papers on this project's topic and compare their methods with our code",

@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## [2.1.0] - 2026-12-22
+
+### Added
+- **OpenAI Codex Desktop / CLI Support**:
+  - Added OpenAI / Codex MCP Apps compatibility metadata (`openai/outputTemplate` and `openai/widgetAccessible`) so `zotero_open_reader` renders natively in Codex Desktop's side pane with bidirectional `sendMessage`.
+  - Extended `read_conversation_transcript` to replay Codex local session rollouts (`~/.codex/sessions/**/rollout-*-<thread_id>.jsonl`) alongside Antigravity `transcript.jsonl`.
+  - Added `.codex-plugin/plugin.json`, `.mcp.json`, `.agents/plugins/marketplace.json`, and zero-dependency installer `scripts/install_codex.py` (with `--uninstall`).
+  - Added unit tests for Codex manifests, rollout transcript parsing, and idempotent install/uninstall (`tests/test_codex_adapter.py`).
+- **Repository Rebrand & Updated Live Demo**:
+  - Rebranded project and repository links to **Zotero Agent Reader** (`zotero-agent-reader`) for dual-host support (Antigravity & Codex).
+  - Updated GitHub Pages interactive demo with a **Codex Desktop / Antigravity** host switcher pill, updated branding, and refreshed bilingual `README.md` / `README.zh-CN.md`.
+
 ## [2.0.0] - 2026-12-08
 
 ### Added

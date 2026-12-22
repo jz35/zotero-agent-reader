@@ -85,6 +85,26 @@
   flex-shrink: 0;
 }
 
+.demo-host-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 6px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-primary);
+}
+
+.demo-host-toggle .btn {
+  padding: 2px 8px;
+  font-size: 11.5px;
+  border: none;
+}
+
+.demo-dot.codex {
+  background: #10b981;
+}
+
 .demo-workspace {
   display: flex;
   flex: 1;

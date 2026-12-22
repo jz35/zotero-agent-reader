@@ -611,13 +611,111 @@ def _clean_user_transcript_text(raw: str) -> str:
     return text
 
 
+_CODEX_BOILERPLATE_PREFIXES = (
+    "# AGENTS.md instructions",
+    "<INSTRUCTIONS>",
+    "<environment_context>",
+    "<permissions instructions>",
+    "<collaboration_mode>",
+    "<turn_aborted>",
+)
+
+
+def _extract_codex_message_text(content: Any) -> str:
+    if isinstance(content, str):
+        return content.strip()
+    if not isinstance(content, list):
+        return ""
+    parts: list[str] = []
+    for block in content:
+        if not isinstance(block, dict):
+            continue
+        btype = str(block.get("type") or "")
+        if btype in ("input_text", "output_text", "text"):
+            txt = block.get("text")
+            if isinstance(txt, str) and txt.strip():
+                parts.append(txt.strip())
+    return "\n\n".join(parts).strip()
+
+
+def _is_codex_boilerplate(text: str) -> bool:
+    stripped = text.lstrip()
+    return any(stripped.startswith(prefix) for prefix in _CODEX_BOILERPLATE_PREFIXES)
+
+
+def _find_codex_session_file(codex_home: Path, conversation_id: str) -> Path | None:
+    pattern = f"*{conversation_id}.jsonl"
+    for sub in ("sessions", "archived_sessions"):
+        root = codex_home / sub
+        if not root.is_dir():
+            continue
+        matches = sorted(root.rglob(pattern), key=lambda p: p.stat().st_mtime, reverse=True)
+        for m in matches:
+            if m.is_file():
+                return m
+    return None
+
+
+def _parse_codex_rollout_turns(rollout_path: Path) -> list[dict[str, str]]:
+    event_turns: list[dict[str, str]] = []
+    response_turns: list[dict[str, str]] = []
+    with rollout_path.open("r", encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                entry = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            if not isinstance(entry, dict):
+                continue
+
+            etype = entry.get("type")
+            payload = entry.get("payload")
+            if not isinstance(payload, dict):
+                continue
+            created_at = str(entry.get("timestamp") or "")
+
+            if etype == "event_msg":
+                ptype = payload.get("type")
+                if ptype == "user_message":
+                    raw_msg = payload.get("message")
+                    if isinstance(raw_msg, str) and raw_msg.strip():
+                        cleaned = _clean_user_transcript_text(raw_msg)
+                        if cleaned and not _is_codex_boilerplate(cleaned):
+                            event_turns.append({"role": "user", "text": cleaned, "createdAt": created_at})
+                elif ptype == "agent_message":
+                    raw_msg = payload.get("message")
+                    if isinstance(raw_msg, str) and raw_msg.strip():
+                        event_turns.append({"role": "assistant", "text": raw_msg.strip(), "createdAt": created_at})
+            elif etype == "response_item" and payload.get("type") == "message":
+                role = payload.get("role")
+                if role not in ("user", "assistant"):
+                    continue
+                text = _extract_codex_message_text(payload.get("content"))
+                if not text:
+                    continue
+                if role == "user":
+                    if _is_codex_boilerplate(text):
+                        continue
+                    cleaned = _clean_user_transcript_text(text)
+                    if cleaned and not _is_codex_boilerplate(cleaned):
+                        response_turns.append({"role": "user", "text": cleaned, "createdAt": created_at})
+                else:
+                    response_turns.append({"role": "assistant", "text": text, "createdAt": created_at})
+
+    return event_turns if event_turns else response_turns
+
+
 def read_conversation_transcript(
     conversation_id: str,
     *,
     app_data_dir: str | Path | None = None,
+    codex_home: str | Path | None = None,
     max_turns: int = 40,
 ) -> dict[str, Any]:
-    """Read user/assistant turns from Antigravity's local transcript.jsonl for a conversation."""
+    """Read user/assistant turns from Antigravity or Codex local session transcripts."""
     cid = str(conversation_id or "").strip()
     if not cid or not _CONV_ID_RE.match(cid):
         raise ValueError("Invalid conversation_id format.")
@@ -633,36 +731,64 @@ def read_conversation_transcript(
     if not transcript_path.is_file():
         transcript_path = logs_dir / "transcript_full.jsonl"
 
-    if not transcript_path.is_file():
+    if transcript_path.is_file():
+        turns: list[dict[str, str]] = []
+        try:
+            with transcript_path.open("r", encoding="utf-8", errors="replace") as fh:
+                for line in fh:
+                    line = line.strip()
+                    if not line:
+                        continue
+                    try:
+                        entry = json.loads(line)
+                    except json.JSONDecodeError:
+                        continue
+                    if not isinstance(entry, dict):
+                        continue
+                    etype = entry.get("type")
+                    source = entry.get("source")
+                    content = entry.get("content")
+                    created_at = str(entry.get("created_at") or "")
+                    if etype == "USER_INPUT" and source == "USER_EXPLICIT" and isinstance(content, str):
+                        cleaned = _clean_user_transcript_text(content)
+                        if cleaned:
+                            turns.append({"role": "user", "text": cleaned, "createdAt": created_at})
+                    elif etype == "PLANNER_RESPONSE" and source == "MODEL" and isinstance(content, str) and content.strip():
+                        turns.append({"role": "assistant", "text": content.strip(), "createdAt": created_at})
+        except OSError:
+            return {
+                "conversationId": cid,
+                "found": False,
+                "turns": [],
+            }
+
+        if max_turns > 0 and len(turns) > max_turns:
+            turns = turns[-max_turns:]
+
+        return {
+            "conversationId": cid,
+            "found": True,
+            "source": "antigravity",
+            "turns": turns,
+        }
+
+    # Fallback: check Codex Desktop / CLI local rollout transcripts (~/.codex/sessions/**/rollout-*-<cid>.jsonl)
+    if codex_home is not None:
+        codex_dir = Path(codex_home).expanduser().resolve()
+    else:
+        env_codex = os.environ.get("CODEX_HOME", "").strip()
+        codex_dir = Path(env_codex).expanduser().resolve() if env_codex else (Path.home() / ".codex")
+
+    rollout_path = _find_codex_session_file(codex_dir, cid)
+    if rollout_path is None:
         return {
             "conversationId": cid,
             "found": False,
             "turns": [],
         }
 
-    turns: list[dict[str, str]] = []
     try:
-        with transcript_path.open("r", encoding="utf-8", errors="replace") as fh:
-            for line in fh:
-                line = line.strip()
-                if not line:
-                    continue
-                try:
-                    entry = json.loads(line)
-                except json.JSONDecodeError:
-                    continue
-                if not isinstance(entry, dict):
-                    continue
-                etype = entry.get("type")
-                source = entry.get("source")
-                content = entry.get("content")
-                created_at = str(entry.get("created_at") or "")
-                if etype == "USER_INPUT" and source == "USER_EXPLICIT" and isinstance(content, str):
-                    cleaned = _clean_user_transcript_text(content)
-                    if cleaned:
-                        turns.append({"role": "user", "text": cleaned, "createdAt": created_at})
-                elif etype == "PLANNER_RESPONSE" and source == "MODEL" and isinstance(content, str) and content.strip():
-                    turns.append({"role": "assistant", "text": content.strip(), "createdAt": created_at})
+        turns = _parse_codex_rollout_turns(rollout_path)
     except OSError:
         return {
             "conversationId": cid,
@@ -676,6 +802,7 @@ def read_conversation_transcript(
     return {
         "conversationId": cid,
         "found": True,
+        "source": "codex",
         "turns": turns,
     }
 
