@@ -5,9 +5,13 @@ from __future__ import annotations
 import json
 import sys
 import tempfile
-import tomllib
 import unittest
 from pathlib import Path
+
+try:
+    import tomllib  # Python 3.11+
+except ModuleNotFoundError:  # pragma: no cover - Python 3.10 fallback
+    tomllib = None
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SERVER_DIR = str(REPO_ROOT / "server")
@@ -113,10 +117,17 @@ class CodexAdapterTests(unittest.TestCase):
             install(codex_home, python_exe=sys.executable)
             install(codex_home, python_exe=sys.executable)
 
-            parsed = tomllib.loads(config_path.read_text(encoding="utf-8"))
-            self.assertEqual(parsed["model"], "gpt-5")
-            self.assertIn("zotero", parsed["mcp_servers"])
-            self.assertIn("zotero-desktop", parsed["mcp_servers"])
+            config_text = config_path.read_text(encoding="utf-8")
+            if tomllib is not None:
+                parsed = tomllib.loads(config_text)
+                self.assertEqual(parsed["model"], "gpt-5")
+                self.assertIn("zotero", parsed["mcp_servers"])
+                self.assertIn("zotero-desktop", parsed["mcp_servers"])
+            else:
+                self.assertIn('model = "gpt-5"', config_text)
+                self.assertIn("[mcp_servers.zotero]", config_text)
+                self.assertIn("[mcp_servers.zotero-desktop]", config_text)
+                self.assertEqual(config_text.count("[mcp_servers.zotero-desktop]"), 1)
             self.assertTrue((codex_home / "skills" / "zotero-desktop" / "SKILL.md").is_file())
 
             agents_text = agents_path.read_text(encoding="utf-8")
@@ -129,9 +140,14 @@ class CodexAdapterTests(unittest.TestCase):
             self.assertTrue(removed["removedSkill"])
             self.assertTrue(removed["removedAgents"])
 
-            parsed_after = tomllib.loads(config_path.read_text(encoding="utf-8"))
-            self.assertIn("zotero", parsed_after["mcp_servers"])
-            self.assertNotIn("zotero-desktop", parsed_after["mcp_servers"])
+            config_after = config_path.read_text(encoding="utf-8")
+            if tomllib is not None:
+                parsed_after = tomllib.loads(config_after)
+                self.assertIn("zotero", parsed_after["mcp_servers"])
+                self.assertNotIn("zotero-desktop", parsed_after["mcp_servers"])
+            else:
+                self.assertIn("[mcp_servers.zotero]", config_after)
+                self.assertNotIn("[mcp_servers.zotero-desktop]", config_after)
             self.assertFalse((codex_home / "skills" / "zotero-desktop").exists())
             self.assertIn("# My Personal Codex Rules", agents_path.read_text(encoding="utf-8"))
             self.assertNotIn("zotero-desktop:start", agents_path.read_text(encoding="utf-8"))
